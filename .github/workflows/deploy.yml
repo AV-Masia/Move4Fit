@@ -33,11 +33,15 @@ jobs:
       - run: npm ci
 
       - name: Export web build
-        # Публичный сайт без кабинета куратора: он не для посетителей, а клиентский пароль
-        # не защищает реальные данные. Кабинет доступен локально (npm run dev) и в нативной
-        # сборке. См. ADMIN_ACCESS.enabled в src/config.ts.
+        # Кабинет куратора включён и на публичном сайте. Вход закрыт «мягким» паролем
+        # (AdminGate / ADMIN_ACCESS), который на статике обходится через DevTools, поэтому
+        # данные семей в эту сборку не попадают: Supabase не настроен (EXPO_PUBLIC_SUPABASE_*
+        # не заданы) → показываются только демо-семьи. Пароль можно переопределить секретом
+        # EXPO_PUBLIC_ADMIN_PASSCODE. См. ADMIN_ACCESS в src/config.ts.
         env:
-          EXPO_PUBLIC_ADMIN: "off"
+          # Пароль кабинета берётся из секрета репозитория (Settings → Secrets → Actions),
+          # а не из кода. Если секрет не задан — сработает дефолт move4fit-admin из config.ts.
+          EXPO_PUBLIC_ADMIN_PASSCODE: ${{ secrets.ADMIN_PASSCODE }}
         run: npx expo export --platform web --output-dir dist
 
       - name: SPA fallback and disable Jekyll
